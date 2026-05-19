@@ -228,7 +228,7 @@ export class PesquisaComponent {
 
   readonly TAM_PAGINA = 20;
 
-  readonly filtersOpen  = signal(true);
+  readonly filtersOpen  = signal(false);
   readonly hasSearched  = signal(false);
   readonly results      = signal<Licitacao[]>([]);
   readonly total        = signal(0);

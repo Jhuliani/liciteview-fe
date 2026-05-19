@@ -207,9 +207,11 @@ export class ViabilidadeTabComponent implements OnDestroy {
         this.step.set(PIPELINE_STEPS.length);
         this.running.set(false);
       },
-      error: () => {
+      error: (e: import('@angular/common/http').HttpErrorResponse) => {
         clearInterval(this._stepTimer);
-        this.erro.set('Erro ao calcular viabilidade. Verifique se o edital foi processado e tente novamente.');
+        const msg = e.error?.detail
+          ?? (e.status === 422 ? 'Este edital não tem valor estimado — não é possível calcular viabilidade.' : 'Erro ao calcular viabilidade.');
+        this.erro.set(msg);
         this.running.set(false);
       },
     });

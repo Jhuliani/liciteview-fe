@@ -46,7 +46,7 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
           <p *ngIf="b4.especificacoes_resumo">{{ b4.especificacoes_resumo }}</p>
           <div *ngIf="b4.certificacoes_exigidas?.length" style="margin-bottom: 8px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Certificações</div>
-            <ul><li *ngFor="let c of b4.certificacoes_exigidas">{{ c }}</li></ul>
+            <ul><li *ngFor="let c of arr(b4.certificacoes_exigidas)">{{ c }}</li></ul>
           </div>
           <div *ngIf="b4.exige_amostra != null" style="font-size: 13px; color: var(--ink-2);">
             <i class="pi" [ngClass]="b4.exige_amostra ? 'pi-check-circle' : 'pi-times-circle'"
@@ -66,17 +66,17 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
         <!-- Bloco 3 — Documentação -->
         <div class="sum-block">
           <h4><i class="pi pi-check"></i> Documentação exigida</h4>
-          <div *ngIf="b3.documentos_habilitacao?.length">
+          <div *ngIf="arr(b3.documentos_habilitacao).length">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Habilitação</div>
-            <ul><li *ngFor="let d of b3.documentos_habilitacao">{{ d }}</li></ul>
+            <ul><li *ngFor="let d of arr(b3.documentos_habilitacao)">{{ d }}</li></ul>
           </div>
-          <div *ngIf="b3.regularidade_fiscal?.length" style="margin-top: 10px;">
+          <div *ngIf="arr(b3.regularidade_fiscal).length" style="margin-top: 10px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Regularidade Fiscal</div>
-            <ul><li *ngFor="let d of b3.regularidade_fiscal">{{ d }}</li></ul>
+            <ul><li *ngFor="let d of arr(b3.regularidade_fiscal)">{{ d }}</li></ul>
           </div>
-          <div *ngIf="b3.qualificacao_tecnica?.length" style="margin-top: 10px;">
+          <div *ngIf="arr(b3.qualificacao_tecnica).length" style="margin-top: 10px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Qualificação Técnica</div>
-            <ul><li *ngFor="let d of b3.qualificacao_tecnica">{{ d }}</li></ul>
+            <ul><li *ngFor="let d of arr(b3.qualificacao_tecnica)">{{ d }}</li></ul>
           </div>
         </div>
 
@@ -85,15 +85,15 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
           <h4><i class="pi pi-bell"></i> Riscos e penalidades</h4>
           <div *ngIf="b5.multas?.length">
             <div style="font-size: 12px; font-weight: 600; color: var(--red); margin-bottom: 4px;">Multas</div>
-            <ul><li *ngFor="let m of b5.multas" style="color: var(--ink-2);">{{ m }}</li></ul>
+            <ul><li *ngFor="let m of arr(b5.multas)" style="color: var(--ink-2);">{{ m }}</li></ul>
           </div>
           <div *ngIf="b5.sancoes?.length" style="margin-top: 8px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--amber); margin-bottom: 4px;">Sanções</div>
-            <ul><li *ngFor="let s of b5.sancoes" style="color: var(--ink-2);">{{ s }}</li></ul>
+            <ul><li *ngFor="let s of arr(b5.sancoes)" style="color: var(--ink-2);">{{ s }}</li></ul>
           </div>
           <div *ngIf="b5.pontos_atencao?.length" style="margin-top: 8px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Pontos de atenção</div>
-            <ul><li *ngFor="let p of b5.pontos_atencao" style="color: var(--ink-2);">{{ p }}</li></ul>
+            <ul><li *ngFor="let p of arr(b5.pontos_atencao)" style="color: var(--ink-2);">{{ p }}</li></ul>
           </div>
         </div>
 
@@ -123,4 +123,19 @@ export class ResumoTabComponent {
   get b3() { return this.resumo.bloco3_documentacao; }
   get b4() { return this.resumo.bloco4_requisitos_tecnicos; }
   get b5() { return this.resumo.bloco5_riscos; }
+
+  // Normaliza itens de lista — o LLM às vezes retorna objetos em vez de strings
+  str(val: unknown): string {
+    if (val === null || val === undefined) return '';
+    if (typeof val === 'string') return val;
+    if (typeof val === 'object') {
+      const v = val as Record<string, unknown>;
+      return (Object.values(v)[0] as string) ?? JSON.stringify(val);
+    }
+    return String(val);
+  }
+
+  arr(list: unknown[]): string[] {
+    return (list ?? []).map((v) => this.str(v)).filter(Boolean);
+  }
 }

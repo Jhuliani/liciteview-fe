@@ -9,7 +9,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { Subscription } from 'rxjs';
 
 import { LicitacaoService } from '../../core/services/licitacao.service';
-import { EditalService, StatusProcessamento } from '../../core/services/edital.service';
+import { EditalService } from '../../core/services/edital.service';
 import { AnaliseService } from '../../core/services/analise.service';
 import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
 import { ResumoTabComponent } from './resumo-tab.component';
@@ -178,9 +178,34 @@ export class EditalComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.licitacaoSvc.byId(this.id).subscribe((l) => {
-      if (!l) return;
-      this.licitacao.set(l);
-      this.iniciarProcessamento(l);
+      if (l) {
+        this.licitacao.set(l);
+        this.iniciarProcessamento(l);
+      } else {
+        // Cache miss — veio da notificação sem passar pela pesquisa
+        this._verificarSemCache();
+      }
+    });
+  }
+
+  private _verificarSemCache(): void {
+    // Tenta localizar o edital pelo id_pncp direto no banco
+    this.editalSvc.processar({ id_pncp: this.id, orgao: '', objeto: '' }).subscribe({
+      next: (res) => {
+        this.carregando.set(false);
+        if (res.status === 'PROCESSADO') {
+          this.editalId.set(res.edital_id);
+          this._buscarResumo(res.edital_id);
+        } else if (res.status === 'PROCESSANDO') {
+          this._iniciarPolling(res.edital_id);
+        } else {
+          this.erro.set('Edital não encontrado. Volte à pesquisa e abra novamente.');
+        }
+      },
+      error: () => {
+        this.carregando.set(false);
+        this.erro.set('Edital não encontrado. Volte à pesquisa e abra novamente.');
+      },
     });
   }
 
