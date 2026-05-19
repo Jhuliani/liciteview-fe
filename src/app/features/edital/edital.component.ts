@@ -18,7 +18,7 @@ import { ChatTabComponent } from './chat-tab.component';
 
 const STEPS = [
   { label: 'Baixando PDF do edital' },
-  { label: 'Extraindo texto (Docling)' },
+  { label: 'Extraindo texto' },
   { label: 'Dividindo em chunks semânticos' },
   { label: 'Gerando embeddings e indexando no Qdrant' },
   { label: 'Gerando resumo em 5 blocos via LLM' },
