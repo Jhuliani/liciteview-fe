@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, ViewChild, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -136,22 +136,5 @@ export class AppShellComponent {
 
   logout(): void {
     this.auth.logout();
-  }
-  
-  ngOnInit(): void {
-    this.loadStyleIfNeeded('primeicons', 'node_modules/primeicons/primeicons.css');
-    this.loadStyleIfNeeded('primeflex', 'node_modules/primeflex/primeflex.css');
-    this.loadStyleIfNeeded('primeng-theme', 'node_modules/primeng/resources/themes/lara-light-blue/theme.css');
-    this.loadStyleIfNeeded('primeng-core', 'node_modules/primeng/resources/primeng.css');
-  }
-
-  private loadStyleIfNeeded(id: string, href: string): void {
-    if (document.getElementById(id)) return;
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    link.href = href;
-    link.onload = () => { /* loaded */ };
-    document.head.appendChild(link);
   }
 }
