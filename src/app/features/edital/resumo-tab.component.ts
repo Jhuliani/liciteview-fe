@@ -10,7 +10,7 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
   template: `
     <div class="resumo-banner" style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; padding: 10px 14px; background: var(--cyan-50); border: 1px solid rgba(22,168,221,0.2); border-radius: var(--r-md); color: var(--cyan-600); font-size: 12.5px;">
       <i class="pi pi-sparkles"></i>
-      <span>Resumo gerado por IA · pipeline: Docling → Chunking → Qdrant → LangChain → LLM</span>
+      <span>Resumo gerado por IA · pipeline: PyMuPDF → Chunking → Qdrant → Groq LLM</span>
     </div>
 
     <div class="sum-grid">
