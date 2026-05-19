@@ -189,7 +189,15 @@ export class EditalComponent implements OnInit, OnDestroy {
   }
 
   private _verificarSemCache(): void {
-    // Tenta localizar o edital pelo id_pncp direto no banco
+    // Cria uma licitacao mínima para o template renderizar (veio da notificação, sem cache PNCP)
+    this.licitacao.set({
+      id: this.id, titulo: this.id, orgao: '', unidade: '',
+      modalidade: '', instrumento: '', uf: '', municipio: '',
+      esfera: '', poder: '', valor: null,
+      abertura: '', encerramento: '', status: 'A Receber/Recebendo Proposta',
+      diasRestantes: 0, url_origem: null,
+    });
+
     this.editalSvc.processar({ id_pncp: this.id, orgao: '', objeto: '' }).subscribe({
       next: (res) => {
         this.carregando.set(false);
