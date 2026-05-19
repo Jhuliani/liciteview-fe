@@ -1,0 +1,112 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map, of } from 'rxjs';
+import {
+  Licitacao, ResumoEdital, SearchFilters,
+  PncpSearchResponse, mapPncpItemToLicitacao,
+} from '../models/licitacao.model';
+import { FILTRO_OPCOES, MOCK_RESUMO } from './mock-data';
+import { environment } from '../../../environments/environment';
+
+export interface SearchResult {
+  items: Licitacao[];
+  total: number;
+}
+
+// Mapeamento Angular → parâmetros da API de busca interna do PNCP
+const STATUS_PNCP: Record<string, string> = {
+  recebendo:   'recebendo_proposta',
+  julgamento:  'encerrado',
+  encerradas:  'cancelado',
+};
+
+// Códigos de esfera confirmados pelo padrão PNCP
+const ESFERA_PNCP: Record<string, string> = {
+  Federal: 'F', Estadual: 'E', Municipal: 'M', Distrital: 'D',
+};
+
+// Códigos de poder confirmados pelo padrão PNCP
+const PODER_PNCP: Record<string, string> = {
+  Executivo: 'E', Legislativo: 'L', 'Judiciário': 'J',
+};
+
+// TODO: confirmar IDs numéricos de modalidade com a API real após testes
+const MODALIDADE_PNCP: Record<string, number> = {
+  'Pregão Eletrônico': 8,
+  'Pregão Eletrônico — SRP': 8,
+  Concorrência: 4,
+  'Tomada de Preços': 6,
+  Convite: 2,
+  'Dispensa Eletrônica': 12,
+  Inexigibilidade: 11,
+  Concurso: 3,
+  Leilão: 5,
+};
+
+// TODO: confirmar IDs numéricos de instrumento com a API real após testes
+const INSTRUMENTO_PNCP: Record<string, number> = {
+  Edital: 1,
+  'Aviso de Contratação Direta': 2,
+  Aviso: 2,
+  'Termo Aditivo': 3,
+};
+
+@Injectable({ providedIn: 'root' })
+export class LicitacaoService {
+  private readonly http = inject(HttpClient);
+  readonly filtroOpcoes = FILTRO_OPCOES;
+
+  // Cache local: preenchido pelo search(), consumido pelo byId()
+  private readonly _cache = new Map<string, Licitacao>();
+
+  search(filters: SearchFilters, pagina = 1, tamPagina = 20): Observable<SearchResult> {
+    let params = new HttpParams()
+      .set('pagina', pagina)
+      .set('tam_pagina', tamPagina)
+      .set('ordenacao', '-data');
+
+    if (filters.keyword)                        params = params.set('q', filters.keyword);
+    if (filters.status && filters.status !== 'todos') {
+      const s = STATUS_PNCP[filters.status];
+      if (s)                                    params = params.set('status', s);
+    }
+    if (filters.uf)                             params = params.set('ufs', filters.uf);
+    if (filters.esfera) {
+      const e = ESFERA_PNCP[filters.esfera];
+      if (e)                                    params = params.set('esferas', e);
+    }
+    if (filters.poder) {
+      const p = PODER_PNCP[filters.poder];
+      if (p)                                    params = params.set('poderes', p);
+    }
+    if (filters.modalidade) {
+      const m = MODALIDADE_PNCP[filters.modalidade];
+      if (m)                                    params = params.set('modalidades', m);
+    }
+    if (filters.instrumento) {
+      const t = INSTRUMENTO_PNCP[filters.instrumento];
+      if (t)                                    params = params.set('tipos', t);
+    }
+
+    return this.http
+      .get<PncpSearchResponse>(`${environment.apiUrl}/cliente/licitacoes/buscar`, { params })
+      .pipe(
+        map((res) => {
+          const raw = res.data ?? res.items ?? [];
+          const items = raw.map(mapPncpItemToLicitacao);
+          items.forEach((l) => this._cache.set(l.id, l));
+          return { items, total: res.totalRegistros ?? res.total ?? items.length };
+        }),
+      );
+  }
+
+  byId(id: string): Observable<Licitacao | undefined> {
+    // Usa o cache preenchido pelo search(); Fase 2 implementará GET /cliente/licitacoes/{id}
+    return of(this._cache.get(id));
+  }
+
+  resumo(_id: string): Observable<ResumoEdital> {
+    // Fase 3: GET /cliente/editais/{id}/resumo (pós pipeline RAG)
+    return of(MOCK_RESUMO);
+  }
+}
