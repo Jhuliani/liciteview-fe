@@ -33,10 +33,16 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
         <div class="sum-block">
           <h4><i class="pi pi-calendar"></i> Prazos e execução</h4>
           <dl class="kv">
-            <dt>Prazo de entrega</dt><dd>{{ b2.prazo_entrega ?? '—' }}</dd>
-            <dt>Vigência do contrato</dt><dd>{{ b2.vigencia_contrato ?? '—' }}</dd>
-            <dt>Local de entrega</dt><dd>{{ b2.local_entrega ?? '—' }}</dd>
-            <dt>Data de abertura</dt><dd>{{ b2.data_abertura ?? (licitacao.abertura | date:'dd/MM/yyyy HH:mm') }}</dd>
+            <dt>Prazo de entrega</dt>
+            <dd>{{ b2.prazo_entrega || '—' }}</dd>
+            <dt>Vigência do contrato</dt>
+            <dd>{{ b2.vigencia_contrato || '—' }}</dd>
+            <dt>Local de entrega</dt>
+            <dd>{{ b2.local_entrega || '—' }}</dd>
+            <dt>Data de abertura</dt>
+            <dd>{{ b2.data_abertura || (licitacao.abertura ? (licitacao.abertura | date:'dd/MM/yyyy HH:mm') : '—') }}</dd>
+            <dt>Encerramento</dt>
+            <dd>{{ licitacao.encerramento ? (licitacao.encerramento | date:'dd/MM/yyyy HH:mm') : '—' }}</dd>
           </dl>
         </div>
 
@@ -127,12 +133,21 @@ export class ResumoTabComponent {
   // Normaliza itens de lista — o LLM às vezes retorna objetos em vez de strings
   str(val: unknown): string {
     if (val === null || val === undefined) return '';
-    if (typeof val === 'string') return val;
+    if (typeof val === 'string') return val.trim();
     if (typeof val === 'object') {
-      const v = val as Record<string, unknown>;
-      return (Object.values(v)[0] as string) ?? JSON.stringify(val);
+      // Pega o primeiro valor string não-nulo do objeto
+      // Ex: {"valor":null,"descricao":"Multa"} → "Multa"
+      const strings = Object.values(val as Record<string, unknown>)
+        .filter(v => v !== null && v !== undefined && typeof v === 'string' && (v as string).trim());
+      if (strings.length > 0) return strings[0] as string;
+      // Fallback: concatena todos os valores não-nulos
+      const nonNull = Object.values(val as Record<string, unknown>)
+        .filter(v => v !== null && v !== undefined)
+        .map(v => String(v).trim())
+        .filter(Boolean);
+      return nonNull.join(' — ') || '';
     }
-    return String(val);
+    return String(val).trim();
   }
 
   arr(list: unknown[]): string[] {

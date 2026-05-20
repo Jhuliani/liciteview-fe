@@ -55,17 +55,22 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
             </div>
             <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 6px; color: var(--ink);">Esta licitação ainda não foi analisada</h2>
             <p style="font-size: 13.5px; color: var(--ink-3); margin: 0 0 24px; line-height: 1.55;">
-              A análise extrai variáveis do edital via pipeline IA (Docling → Qdrant → RAG), cruza com seu produto cadastrado,
-              calcula custo logístico (Tabela ANTT) e gera o score de atratividade.
+              A análise cruza dados do edital com seu produto, calcula custo logístico via Tabela ANTT e gera o score de atratividade.
             </p>
+
+            <div *ngIf="erro()" style="margin-bottom: 16px; padding: 12px 16px; background: var(--red-50); border: 1px solid var(--red); border-radius: var(--r-md); font-size: 13px; color: var(--red); text-align: left; display: flex; align-items: flex-start; gap: 10px;">
+              <i class="pi pi-exclamation-triangle" style="flex-shrink: 0; margin-top: 1px;"></i>
+              <span>{{ erro() }}</span>
+            </div>
+
             <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 20px; text-align: left;">
               <label class="field__label" style="margin-bottom: 8px; display: block;">Analisar como produto</label>
               <p-dropdown [options]="produtoOptions()" [(ngModel)]="selectedProd" placeholder="Selecione um produto" [style]="{ width: '100%' }" appendTo="body"></p-dropdown>
               <div style="font-size: 11.5px; color: var(--ink-3); margin-top: 8px;">
-                Tempo estimado: ~40s · Resultado fica em cache no PostgreSQL
+                Tempo estimado: ~15s · Resultado fica em cache no PostgreSQL
               </div>
             </div>
-            <button pButton type="button" label="Analisar viabilidade" icon="pi pi-sparkles" (click)="start()" [disabled]="!selectedProd"></button>
+            <button pButton type="button" label="Analisar viabilidade" icon="pi pi-sparkles" (click)="start()" [disabled]="!selectedProd || !editalId"></button>
           </div>
         </div>
       </ng-container>

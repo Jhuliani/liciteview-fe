@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, interval, switchMap, startWith, takeWhile, share } from 'rxjs';
+import { Observable, interval, switchMap, startWith, takeWhile, share, timeout, catchError, EMPTY } from 'rxjs';
 import { ResumoEdital } from '../models/licitacao.model';
 import { environment } from '../../../environments/environment';
 
@@ -29,6 +29,7 @@ export interface EditalStatus {
   resumo: ResumoEdital | null;
   total_chunks: number;
   erro_mensagem: string | null;
+  url_pdf: string | null;
 }
 
 export interface PerguntaResponse {
@@ -37,7 +38,8 @@ export interface PerguntaResponse {
   chunks_utilizados: number;
 }
 
-const POLL_INTERVAL_MS = 3000;
+const POLL_INTERVAL_MS = 8000;           // poll a cada 8s (era 3s)
+const POLL_TIMEOUT_MS  = 5 * 60 * 1000; // para após 5 minutos
 const TERMINAL_STATUSES: StatusProcessamento[] = ['PROCESSADO', 'ERRO'];
 
 @Injectable({ providedIn: 'root' })
@@ -69,6 +71,8 @@ export class EditalService {
       startWith(0),
       switchMap(() => this.getStatus(editalId)),
       takeWhile((s) => !TERMINAL_STATUSES.includes(s.status), true),
+      timeout(POLL_TIMEOUT_MS),
+      catchError(() => EMPTY),  // após timeout, encerra silenciosamente
       share(),
     );
   }

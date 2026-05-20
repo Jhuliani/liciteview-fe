@@ -54,6 +54,12 @@ const STEPS = [
         </div>
         <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
           <div style="display: flex; gap: 6px;">
+            <a *ngIf="urlPdf()" [href]="urlPdf()!" target="_blank" rel="noopener" download
+               pButton type="button" label="Baixar PDF" icon="pi pi-download"
+               class="p-button-outlined p-button-sm"></a>
+            <a *ngIf="!urlPdf() && l.url_origem" [href]="'https://pncp.gov.br' + (l.url_origem.startsWith('http') ? '' : '') + l.url_origem" target="_blank" rel="noopener"
+               pButton type="button" label="Ver no PNCP" icon="pi pi-external-link"
+               class="p-button-outlined p-button-sm"></a>
           </div>
           <div style="text-align: right;">
             <!-- <div style="font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Valor estimado</div> -->
@@ -163,6 +169,7 @@ export class EditalComponent implements OnInit, OnDestroy {
   readonly licitacao   = signal<Licitacao | null>(null);
   readonly resumo      = signal<ResumoEdital | null>(null);
   readonly editalId    = signal<string | null>(null);
+  readonly urlPdf      = signal<string | null>(null);
   readonly carregando  = signal(true);   // true até processar() retornar
   readonly processando = signal(false);
   readonly stepAtual   = signal(0);
@@ -260,6 +267,7 @@ export class EditalComponent implements OnInit, OnDestroy {
   private _buscarResumo(editalId: string): void {
     this.editalSvc.getStatus(editalId).subscribe((s) => {
       if (s.resumo) this.resumo.set(s.resumo);
+      if (s.url_pdf) this.urlPdf.set(s.url_pdf);
     });
   }
 
@@ -273,6 +281,7 @@ export class EditalComponent implements OnInit, OnDestroy {
         if (s.status === 'PROCESSADO' && s.resumo) {
           this.resumo.set(s.resumo);
           this.editalId.set(s.edital_id);
+          if (s.url_pdf) this.urlPdf.set(s.url_pdf);
           this.processando.set(false);
           if (this._stepTimer) clearInterval(this._stepTimer);
         }

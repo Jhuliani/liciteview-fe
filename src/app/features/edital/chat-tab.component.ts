@@ -22,13 +22,6 @@ interface ChatMessage {
   template: `
     <div class="chat">
 
-      <!-- Sugestões -->
-      <div class="chat__suggested">
-        <button *ngFor="let s of suggested" (click)="send(s)" [disabled]="!editalId || typing()">
-          {{ s }}
-        </button>
-      </div>
-
       <!-- Mensagens -->
       <div class="chat__messages" #msgs>
         <div *ngFor="let m of messages(); trackBy: trackMsg" class="msg" [ngClass]="m.role">
