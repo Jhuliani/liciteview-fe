@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map, of } from 'rxjs';
+import { Observable, map, of, catchError } from 'rxjs';
 import {
   Licitacao, ResumoEdital, SearchFilters,
   PncpSearchResponse, mapPncpItemToLicitacao,
@@ -101,8 +101,18 @@ export class LicitacaoService {
   }
 
   byId(id: string): Observable<Licitacao | undefined> {
-    // Usa o cache preenchido pelo search(); Fase 2 implementará GET /cliente/licitacoes/{id}
-    return of(this._cache.get(id));
+    const cached = this._cache.get(id);
+    if (cached) {
+      return of(cached);
+    }
+    return this.http.get<any>(`${environment.apiUrl}/cliente/licitacoes/${id}`).pipe(
+      map((item) => {
+        const mapped = mapPncpItemToLicitacao(item);
+        this._cache.set(id, mapped);
+        return mapped;
+      }),
+      catchError(() => of(undefined))
+    );
   }
 
   resumo(_id: string): Observable<ResumoEdital> {

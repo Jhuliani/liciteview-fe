@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, interval, switchMap, catchError, of, tap, startWith } from 'rxjs';
 import { Notificacao } from '../models/notificacao.model';
 import { environment } from '../../../environments/environment';
+import { TOKEN_KEY } from '../interceptors/auth.interceptor';
 
 const POLL_MS = 30_000;
 
@@ -36,6 +37,9 @@ export class NotificacaoService {
   }
 
   private _fetch(): Observable<Notificacao[]> {
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      return of([]);
+    }
     return this.http.get<Notificacao[]>(this.url).pipe(
       tap((ns) => this._lista.set(ns)),
       catchError(() => of([])),

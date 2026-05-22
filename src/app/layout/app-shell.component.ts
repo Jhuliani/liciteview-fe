@@ -40,7 +40,6 @@ import { Notificacao } from '../core/models/notificacao.model';
       </aside>
 
       <header class="topbar">
-        <div class="topbar__crumb">LiciteView</div>
         <div class="topbar__user">
 
           <!-- Bell com badge -->
@@ -115,14 +114,14 @@ import { Notificacao } from '../core/models/notificacao.model';
   `,
 })
 export class AppShellComponent {
-  readonly auth    = inject(AuthService);
+  readonly auth = inject(AuthService);
   readonly notifSvc = inject(NotificacaoService);
   private readonly router = inject(Router);
 
   @ViewChild('bellPanel') bellPanel!: OverlayPanel;
 
   readonly notificacoes = this.notifSvc.notificacoes;
-  readonly naoLidas     = this.notifSvc.naoLidas;
+  readonly naoLidas = this.notifSvc.naoLidas;
 
   abrirNotificacao(n: Notificacao, panel: OverlayPanel): void {
     panel.hide();

@@ -189,38 +189,9 @@ export class EditalComponent implements OnInit, OnDestroy {
         this.licitacao.set(l);
         this.iniciarProcessamento(l);
       } else {
-        // Cache miss — veio da notificação sem passar pela pesquisa
-        this._verificarSemCache();
+        this.carregando.set(false);
+        this.erro.set('Não foi possível carregar os dados desta licitação. Verifique se o identificador está correto ou se a API do PNCP está acessível.');
       }
-    });
-  }
-
-  private _verificarSemCache(): void {
-    // Cria uma licitacao mínima para o template renderizar (veio da notificação, sem cache PNCP)
-    this.licitacao.set({
-      id: this.id, titulo: this.id, orgao: '', unidade: '',
-      modalidade: '', instrumento: '', uf: '', municipio: '',
-      esfera: '', poder: '', valor: null,
-      abertura: '', encerramento: '', status: 'A Receber/Recebendo Proposta',
-      diasRestantes: 0, url_origem: null,
-    });
-
-    this.editalSvc.processar({ id_pncp: this.id, orgao: '', objeto: '' }).subscribe({
-      next: (res) => {
-        this.carregando.set(false);
-        if (res.status === 'PROCESSADO') {
-          this.editalId.set(res.edital_id);
-          this._buscarResumo(res.edital_id);
-        } else if (res.status === 'PROCESSANDO') {
-          this._iniciarPolling(res.edital_id);
-        } else {
-          this.erro.set('Edital não encontrado. Volte à pesquisa e abra novamente.');
-        }
-      },
-      error: () => {
-        this.carregando.set(false);
-        this.erro.set('Edital não encontrado. Volte à pesquisa e abra novamente.');
-      },
     });
   }
 

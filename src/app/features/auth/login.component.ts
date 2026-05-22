@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
@@ -52,6 +52,11 @@ import { HttpErrorResponse } from '@angular/common/http';
               <a href="#" (click)="$event.preventDefault()" style="font-size: 12.5px; font-weight: 500;">Esqueceu a senha?</a>
             </div>
 
+            <div *ngIf="sessionExpired()" style="margin-bottom: 14px; padding: 10px 14px; background: var(--amber-50); border: 1px solid var(--amber); border-radius: var(--r-sm); font-size: 13px; color: var(--amber); display: flex; align-items: center; gap: 8px;">
+              <i class="pi pi-info-circle" style="font-size: 14px;"></i>
+              <span>Sua sessão expirou por inatividade. Faça login novamente para continuar.</span>
+            </div>
+
             <div *ngIf="error()" style="margin-bottom: 14px; padding: 10px 14px; background: var(--red-50); border: 1px solid var(--red); border-radius: var(--r-sm); font-size: 13px; color: var(--red);">
               {{ error() }}
             </div>
@@ -73,6 +78,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   email = '';
   password = '';
@@ -80,8 +86,18 @@ export class LoginComponent {
 
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly sessionExpired = signal(false);
+
+  constructor() {
+    this.route.queryParams.subscribe(params => {
+      if (params['expired'] === 'true') {
+        this.sessionExpired.set(true);
+      }
+    });
+  }
 
   submit(): void {
+    this.sessionExpired.set(false);
     if (!this.email || !this.password) {
       this.error.set('Preencha e-mail e senha.');
       return;

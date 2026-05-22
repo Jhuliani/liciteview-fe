@@ -17,7 +17,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     tap({ error: (err) => {
       if (err instanceof HttpErrorResponse && err.status === 401) {
         localStorage.removeItem(TOKEN_KEY);
-        router.navigateByUrl('/login');
+        router.navigate(['/login'], { queryParams: { expired: 'true' } });
       }
     }}),
   );

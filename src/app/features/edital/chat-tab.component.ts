@@ -37,6 +37,13 @@ interface ChatMessage {
         </div>
       </div>
 
+      <!-- Perguntas sugeridas -->
+      <div *ngIf="editalId && messages().length <= 1" class="chat__suggested">
+        <button *ngFor="let q of suggestedQuestions" type="button" (click)="send(q)">
+          {{ q }}
+        </button>
+      </div>
+
       <!-- Aviso quando edital ainda não processado -->
       <div *ngIf="!editalId" style="padding: 10px 14px; background: var(--surface-2); border-top: 1px solid var(--border); font-size: 12.5px; color: var(--ink-3); display: flex; align-items: center; gap: 8px;">
         <i class="pi pi-info-circle"></i>
@@ -68,11 +75,12 @@ export class ChatTabComponent implements AfterViewChecked {
 
   @ViewChild('msgs') msgsRef!: ElementRef<HTMLDivElement>;
 
-  readonly suggested = [
-    'Esse edital exige atestado técnico?',
-    'Qual o prazo para impugnação?',
-    'Quanto é a multa por atraso?',
-    'Aceita consórcio de empresas?',
+  readonly suggestedQuestions = [
+    'Qual o prazo de entrega ou execução?',
+    'Quais os requisitos de habilitação técnica?',
+    'Quais são as multas ou penalidades por descumprimento?',
+    'Como funciona o reajuste de preços?',
+    'Quais os documentos exigidos para a proposta?'
   ];
 
   readonly messages = signal<ChatMessage[]>([
