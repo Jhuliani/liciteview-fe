@@ -212,6 +212,7 @@ export class EditalComponent implements OnInit, OnDestroy {
       modalidade:     l.modalidade,
       valor_estimado: l.valor ?? undefined,
       url_origem:     l.url_origem ?? undefined,
+      data_abertura:  l.abertura ? l.abertura.split('T')[0] : undefined,
     }).subscribe({
       next: (res) => {
         this.carregando.set(false);

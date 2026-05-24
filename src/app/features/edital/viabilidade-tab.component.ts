@@ -1,9 +1,10 @@
-import { Component, ChangeDetectionStrategy, Input, inject, signal, computed, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input, inject, signal, computed, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { InputTextModule } from 'primeng/inputtext';
 import { Licitacao } from '../../core/models/licitacao.model';
 import { Produto } from '../../core/models/produto.model';
 import { ProdutoService } from '../../core/services/produto.service';
@@ -12,7 +13,7 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
 @Component({
   selector: 'lv-viabilidade-tab',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ButtonModule, ProgressSpinnerModule],
+  imports: [CommonModule, FormsModule, DropdownModule, ButtonModule, ProgressSpinnerModule, InputTextModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Running -->
@@ -63,14 +64,25 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
               <span>{{ erro() }}</span>
             </div>
 
-            <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 20px; text-align: left;">
-              <label class="field__label" style="margin-bottom: 8px; display: block;">Analisar como produto</label>
-              <p-dropdown [options]="produtoOptions()" [(ngModel)]="selectedProd" placeholder="Selecione um produto" [style]="{ width: '100%' }" appendTo="body"></p-dropdown>
-              <div style="font-size: 11.5px; color: var(--ink-3); margin-top: 8px;">
+            <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 20px; text-align: left; display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <label class="field__label" style="margin-bottom: 8px; display: block;">Analisar como produto</label>
+                <p-dropdown [options]="produtoOptions()" [(ngModel)]="selectedProd" placeholder="Selecione um produto" [style]="{ width: '100%' }" appendTo="body"></p-dropdown>
+              </div>
+
+              <div>
+                <label class="field__label" style="margin-bottom: 8px; display: block;">Valor Estimado do Lote / Item (R$)</label>
+                <input pInputText type="number" [(ngModel)]="valorReferencia" placeholder="Ex: 20096.27" style="width: 100%;" />
+                <div style="font-size: 11px; color: var(--ink-3); margin-top: 4px;">
+                  Opcional se o edital já possui valor global. Obrigatório caso contrário.
+                </div>
+              </div>
+
+              <div style="font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--border); padding-top: 8px;">
                 Tempo estimado: ~15s · Resultado fica em cache no PostgreSQL
               </div>
             </div>
-            <button pButton type="button" label="Analisar viabilidade" icon="pi pi-sparkles" (click)="start()" [disabled]="!selectedProd || !editalId"></button>
+            <button pButton type="button" label="Analisar viabilidade" icon="pi pi-sparkles" (click)="start()" [disabled]="!selectedProd || !editalId || (!licitacao.valor && !valorReferencia)"></button>
           </div>
         </div>
       </ng-container>
@@ -130,7 +142,7 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
                       {{ a.margemPct >= 0 ? '+' : '' }}{{ a.margemPct | number:'1.1-1' }}%
                     </div>
                     <div class="metric__delta" [ngClass]="a.margemPct >= 0 ? 'up' : 'down'">
-                      {{ ((licitacao.valor ?? 0) * a.margemPct / 100) | currency:'BRL':'symbol':'1.0-0':'pt-BR' }}
+                      {{ ((a.receitaEstimada ?? licitacao.valor ?? 0) * a.margemPct / 100) | currency:'BRL':'symbol':'1.0-0':'pt-BR' }}
                     </div>
                   </div>
                   <div class="metric">
@@ -163,7 +175,7 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
     </ng-template>
   `,
 })
-export class ViabilidadeTabComponent implements OnDestroy {
+export class ViabilidadeTabComponent implements OnDestroy, OnInit {
   private readonly produtoSvc = inject(ProdutoService);
   private readonly analiseSvc = inject(AnaliseService);
 
@@ -180,8 +192,15 @@ export class ViabilidadeTabComponent implements OnDestroy {
   readonly erro    = signal('');
 
   selectedProd: string = this.produtos()[0]?.id ?? '';
+  valorReferencia: number | null = null;
 
   private _stepTimer?: ReturnType<typeof setInterval>;
+
+  ngOnInit(): void {
+    if (this.licitacao && this.licitacao.valor) {
+      this.valorReferencia = this.licitacao.valor;
+    }
+  }
 
   ngOnDestroy(): void {
     if (this._stepTimer) clearInterval(this._stepTimer);
@@ -206,7 +225,12 @@ export class ViabilidadeTabComponent implements OnDestroy {
       this.step.update((s: number) => Math.min(s + 1, PIPELINE_STEPS.length - 1));
     }, 500);
 
-    this.analiseSvc.analisar(this.editalId, this.selectedProd, this.licitacao.id).subscribe({
+    this.analiseSvc.analisar(
+      this.editalId,
+      this.selectedProd,
+      this.licitacao.id,
+      this.valorReferencia ? Number(this.valorReferencia) : undefined
+    ).subscribe({
       next: () => {
         clearInterval(this._stepTimer);
         this.step.set(PIPELINE_STEPS.length);
@@ -215,7 +239,7 @@ export class ViabilidadeTabComponent implements OnDestroy {
       error: (e: import('@angular/common/http').HttpErrorResponse) => {
         clearInterval(this._stepTimer);
         const msg = e.error?.detail
-          ?? (e.status === 422 ? 'Este edital não tem valor estimado — não é possível calcular viabilidade.' : 'Erro ao calcular viabilidade.');
+          ?? (e.status === 422 ? 'Este edital não tem valor estimado — informe o valor do item ou lote para calcular a viabilidade.' : 'Erro ao calcular viabilidade.');
         this.erro.set(msg);
         this.running.set(false);
       },

@@ -25,6 +25,10 @@ import { Notificacao } from '../core/models/notificacao.model';
             <i class="pi pi-search"></i>
             Pesquisar Licitações
           </a>
+          <a class="nav-item" routerLink="/historico" routerLinkActive="is-active">
+            <i class="pi pi-history"></i>
+            Histórico
+          </a>
           <a class="nav-item" routerLink="/produtos" routerLinkActive="is-active">
             <i class="pi pi-box"></i>
             Meus Produtos

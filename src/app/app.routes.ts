@@ -31,6 +31,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/pesquisa/pesquisa.component').then(m => m.PesquisaComponent),
       },
       {
+        path: 'historico',
+        loadComponent: () => import('./features/historico/historico.component').then(m => m.HistoricoComponent),
+      },
+      {
         path: 'edital/:id',
         loadComponent: () => import('./features/edital/edital.component').then(m => m.EditalComponent),
       },

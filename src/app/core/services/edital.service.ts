@@ -13,6 +13,8 @@ export interface EditalProcessarRequest {
   valor_estimado?: number;
   url_origem?: string;
   url_pdf?: string;
+  data_publicacao?: string;
+  data_abertura?: string;
 }
 
 export interface EditalProcessarResponse {

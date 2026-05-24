@@ -22,6 +22,7 @@ export interface Licitacao {
   status: LicitacaoStatus;
   diasRestantes: number;
   url_origem: string | null;
+  status_processamento?: 'PENDENTE' | 'PROCESSANDO' | 'PROCESSADO' | 'ERRO';
 }
 
 // ── Resumo estruturado gerado pelo pipeline RAG ───────────────────────────────
@@ -113,6 +114,7 @@ export interface PncpItem {
   valor_global?: number | null;
   tipo_nome?: string;                   // "Edital", "Aviso de Contratação Direta"
   cancelado?: boolean;
+  status_processamento?: 'PENDENTE' | 'PROCESSANDO' | 'PROCESSADO' | 'ERRO';
 }
 
 export interface PncpSearchResponse {
@@ -166,5 +168,6 @@ export function mapPncpItemToLicitacao(item: PncpItem): Licitacao {
     status:      mapSituacao(item.situacao_nome, item.cancelado),
     diasRestantes: calcDiasRestantes(encerramento),
     url_origem:  item.item_url ? `https://pncp.gov.br${item.item_url}` : null,
+    status_processamento: item.status_processamento,
   };
 }

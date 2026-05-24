@@ -9,4 +9,5 @@ export interface Analise {
   custoOperacional: number;
   custoLogistico: number;
   analyzedAt: string;
+  receitaEstimada?: number;
 }

@@ -61,6 +61,7 @@ function mapToAnalise(res: AnaliseBackendResponse, licitacaoId: string): Analise
     custoOperacional: custoTotal - custoFrete,
     custoLogistico:   custoFrete,
     analyzedAt:       res.gerado_em,
+    receitaEstimada:  res.receita_estimada ? Number(res.receita_estimada) : undefined,
   };
 }
 
@@ -80,12 +81,16 @@ export class AnaliseService {
    * Envia POST /cliente/analise e armazena o resultado no signal.
    * O backend retorna análise cacheada se já existe para esse par edital+produto.
    */
-  analisar(editalId: string, produtoId: string, licitacaoId: string): Observable<Analise> {
+  analisar(editalId: string, produtoId: string, licitacaoId: string, valorReferencia?: number): Observable<Analise> {
+    const body: any = {
+      edital_id:  editalId,
+      produto_id: produtoId,
+    };
+    if (valorReferencia !== undefined && valorReferencia !== null) {
+      body.valor_referencia = valorReferencia;
+    }
     return this.http
-      .post<AnaliseBackendResponse>(`${this.url}/analise`, {
-        edital_id:  editalId,
-        produto_id: produtoId,
-      })
+      .post<AnaliseBackendResponse>(`${this.url}/analise`, body)
       .pipe(
         map((res) => mapToAnalise(res, licitacaoId)),
         tap((analise) => this._analises.update((m) => ({ ...m, [licitacaoId]: analise }))),

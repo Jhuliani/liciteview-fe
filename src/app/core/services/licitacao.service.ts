@@ -115,6 +115,17 @@ export class LicitacaoService {
     );
   }
 
+  getHistorico(): Observable<Licitacao[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/cliente/editais/historico`).pipe(
+      map((items) => {
+        const mapped = items.map(mapPncpItemToLicitacao);
+        mapped.forEach((l) => this._cache.set(l.id, l));
+        return mapped;
+      }),
+      catchError(() => of([]))
+    );
+  }
+
   resumo(_id: string): Observable<ResumoEdital> {
     // Fase 3: GET /cliente/editais/{id}/resumo (pós pipeline RAG)
     return of(MOCK_RESUMO);
