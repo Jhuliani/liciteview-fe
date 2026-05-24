@@ -28,15 +28,9 @@ import { FILTRO_OPCOES } from '../../core/services/mock-data';
       <div class="card__body">
 
         <h3 class="section-h"><span class="step">1</span> Identificação</h3>
-        <div class="produto-row">
-          <div class="field">
-            <label class="field__label">Nome do produto *</label>
-            <input pInputText [(ngModel)]="form.nome" placeholder="Ex.: Notebook corporativo i5 16GB" />
-          </div>
-          <div class="field">
-            <label class="field__label">NCM</label>
-            <input pInputText [(ngModel)]="form.ncm" class="mono" placeholder="8471.30.12" />
-          </div>
+        <div class="field" style="margin-bottom: 16px;">
+          <label class="field__label">Nome do produto *</label>
+          <input pInputText [(ngModel)]="form.nome" placeholder="Ex.: Notebook corporativo i5 16GB" style="width: 100%;" />
         </div>
         <div class="field" style="margin-bottom: 16px;">
           <label class="field__label">Descrição técnica</label>
@@ -67,10 +61,6 @@ import { FILTRO_OPCOES } from '../../core/services/mock-data';
             <label class="field__label">Peso por unidade (kg)</label>
             <p-inputNumber [(ngModel)]="form.peso_kg" suffix=" kg" [style]="{ width: '100%' }"></p-inputNumber>
           </div>
-          <div class="field">
-            <label class="field__label">Unidade de medida</label>
-            <p-dropdown [options]="unidadeOpts" [(ngModel)]="form.unidade" appendTo="body"></p-dropdown>
-          </div>
         </div>
 
         <h3 class="section-h"><span class="step">3</span> Logística</h3>
@@ -81,23 +71,7 @@ import { FILTRO_OPCOES } from '../../core/services/mock-data';
           </div>
           <div class="field">
             <label class="field__label">UF de origem</label>
-            <p-dropdown [options]="ufs" [(ngModel)]="form.uf" appendTo="body"></p-dropdown>
-          </div>
-          <div class="field">
-            <label class="field__label">Lead time (dias)</label>
-            <p-inputNumber [(ngModel)]="form.lead" [style]="{ width: '100%' }"></p-inputNumber>
-          </div>
-        </div>
-
-        <h3 class="section-h"><span class="step">4</span> Capacidade</h3>
-        <div class="produto-row" style="margin-bottom: 8px;">
-          <div class="field">
-            <label class="field__label">Capacidade mensal (unidades)</label>
-            <p-inputNumber [(ngModel)]="form.capacidade_mensal" suffix=" un" [style]="{ width: '100%' }"></p-inputNumber>
-          </div>
-          <div class="field">
-            <label class="field__label">Validade do produto (meses)</label>
-            <p-inputNumber [(ngModel)]="form.validade" [style]="{ width: '100%' }"></p-inputNumber>
+            <p-dropdown [options]="ufs" [(ngModel)]="form.uf" appendTo="body" [style]="{ width: '100%' }"></p-dropdown>
           </div>
         </div>
 
@@ -118,13 +92,6 @@ export class ProdutoFormComponent {
   private readonly router = inject(Router);
 
   readonly ufs = FILTRO_OPCOES.uf;
-  readonly unidadeOpts = [
-    { label: 'Unidade', value: 'un' },
-    { label: 'Quilograma', value: 'kg' },
-    { label: 'Caixa', value: 'cx' },
-    { label: 'Litro', value: 'lt' },
-    { label: 'Metro', value: 'm' },
-  ];
 
   readonly loading = signal(false);
   readonly error   = signal('');
@@ -132,18 +99,13 @@ export class ProdutoFormComponent {
   form = {
     nome:             '',
     descricao:        '',
-    ncm:              '',
     custo_produto:    0,
     preco_venda:      0,
     impostos:         18,
     margem_minima_pct: 15,  // exibido em %, convertido para 0-1 no save()
     peso_kg:          0,
-    unidade:          'un',
     cep:              '',
     uf:               'SP',
-    lead:             10,
-    capacidade_mensal: 0,
-    validade:         12,
   };
 
   save(): void {
@@ -162,7 +124,6 @@ export class ProdutoFormComponent {
     this.svc.criar({
       nome:             this.form.nome.trim(),
       descricao:        this.form.descricao || undefined,
-      ncm:              this.form.ncm || undefined,
       custo_produto:    this.form.custo_produto,
       preco_venda:      this.form.preco_venda || undefined,
       margem_minima:    this.form.margem_minima_pct / 100,
@@ -170,7 +131,6 @@ export class ProdutoFormComponent {
       impostos:         this.form.impostos,
       cep:              this.form.cep || undefined,
       uf:               this.form.uf || undefined,
-      capacidade_mensal: this.form.capacidade_mensal || undefined,
     }).subscribe({
       next: () => this.router.navigateByUrl('/produtos'),
       error: () => {

@@ -24,11 +24,9 @@ import { ProdutoService } from '../../core/services/produto.service';
         <ng-template pTemplate="header">
           <tr>
             <th>Produto</th>
-            <th>NCM</th>
             <th style="text-align: right;">Custo</th>
             <th style="text-align: right;">Impostos</th>
             <th>Origem</th>
-            <th style="text-align: right;">Capacidade/mês</th>
             <th style="width: 130px;"></th>
           </tr>
         </ng-template>
@@ -38,11 +36,9 @@ import { ProdutoService } from '../../core/services/produto.service';
               <div style="font-weight: 600;">{{ p.nome }}</div>
               <div style="font-size: 12px; color: var(--ink-3);">{{ p.descricao }}</div>
             </td>
-            <td class="mono">{{ p.ncm }}</td>
-            <td class="mono" style="text-align: right;">{{ p.custo | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+            <td class="mono" style="text-align: right;">{{ p.custo_produto | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
             <td class="mono" style="text-align: right;">{{ p.impostos }}%</td>
             <td>{{ p.cep }} · {{ p.uf }}</td>
-            <td class="mono" style="text-align: right;">{{ p.capacidade | number:'1.0-0':'pt-BR' }} un</td>
             <td>
               <div style="display: flex; gap: 4px; justify-content: flex-end;">
                 <button pButton type="button" icon="pi pi-pencil" class="p-button-text p-button-sm"></button>
@@ -52,7 +48,7 @@ import { ProdutoService } from '../../core/services/produto.service';
           </tr>
         </ng-template>
         <ng-template pTemplate="emptymessage">
-          <tr><td colspan="7"><div class="empty">Nenhum produto cadastrado ainda.</div></td></tr>
+          <tr><td colspan="5"><div class="empty">Nenhum produto cadastrado ainda.</div></td></tr>
         </ng-template>
       </p-table>
     </div>
