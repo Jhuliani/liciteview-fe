@@ -250,6 +250,13 @@ export class EditalComponent implements OnInit, OnDestroy {
 
     this._pollSub = this.editalSvc.poll(editalId).subscribe({
       next: (s) => {
+        if (s.tempo_decorrido != null) {
+          const estStep = Math.min(Math.floor(s.tempo_decorrido / 8), STEPS.length - 1);
+          if (estStep > this.stepAtual()) {
+            this.stepAtual.set(estStep);
+          }
+        }
+
         if (s.status === 'PROCESSADO' && s.resumo) {
           this.resumo.set(s.resumo);
           this.editalId.set(s.edital_id);

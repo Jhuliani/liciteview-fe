@@ -30,17 +30,22 @@ const PODER_PNCP: Record<string, string> = {
   Executivo: 'E', Legislativo: 'L', 'Judiciário': 'J',
 };
 
-// TODO: confirmar IDs numéricos de modalidade com a API real após testes
+// IDs numéricos de modalidade confirmados com a API real do PNCP
 const MODALIDADE_PNCP: Record<string, number> = {
-  'Pregão Eletrônico': 8,
-  'Pregão Eletrônico — SRP': 8,
-  Concorrência: 4,
-  'Tomada de Preços': 6,
-  Convite: 2,
-  'Dispensa Eletrônica': 12,
-  Inexigibilidade: 11,
-  Concurso: 3,
-  Leilão: 5,
+  'Leilão - Eletrônico': 1,
+  'Diálogo Competitivo': 2,
+  'Concurso': 3,
+  'Concorrência - Eletrônica': 4,
+  'Concorrência - Presencial': 5,
+  'Pregão - Eletrônico': 6,
+  'Pregão - Presencial': 7,
+  'Dispensa': 8,
+  'Inexigibilidade': 9,
+  'Manifestação de Interesse': 10,
+  'Pré-qualificação': 11,
+  'Credenciamento': 12,
+  'Leilão - Presencial': 13,
+  'Chamada pública': 15,
 };
 
 // TODO: confirmar IDs numéricos de instrumento com a API real após testes

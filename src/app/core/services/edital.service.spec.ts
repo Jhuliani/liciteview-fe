@@ -9,12 +9,14 @@ const BASE = `${environment.apiUrl}/cliente/editais`;
 const STATUS_PROCESSANDO: EditalStatus = {
   edital_id: 'uuid-1', id_pncp: 'PNCP-001',
   status: 'PROCESSANDO', resumo: null, total_chunks: 0, erro_mensagem: null,
+  url_pdf: null, tempo_decorrido: null,
 };
 
 const STATUS_PROCESSADO: EditalStatus = {
   edital_id: 'uuid-1', id_pncp: 'PNCP-001',
   status: 'PROCESSADO', resumo: { bloco1_visao_geral: {} } as any,
   total_chunks: 42, erro_mensagem: null,
+  url_pdf: null, tempo_decorrido: null,
 };
 
 describe('EditalService', () => {

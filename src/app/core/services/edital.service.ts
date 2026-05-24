@@ -32,6 +32,7 @@ export interface EditalStatus {
   total_chunks: number;
   erro_mensagem: string | null;
   url_pdf: string | null;
+  tempo_decorrido?: number | null;
 }
 
 export interface PerguntaResponse {
