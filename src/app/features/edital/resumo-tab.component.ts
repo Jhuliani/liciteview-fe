@@ -21,11 +21,11 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
         <div class="sum-block">
           <h4><i class="pi pi-file"></i> Visão geral</h4>
           <dl class="kv">
-            <dt>Objeto</dt><dd>{{ b1.objeto ?? '—' }}</dd>
-            <dt>Órgão</dt><dd>{{ b1.orgao ?? licitacao.orgao }}</dd>
-            <dt>Modalidade</dt><dd>{{ b1.modalidade ?? licitacao.modalidade }}</dd>
-            <dt>Critério de julgamento</dt><dd>{{ b1.criterio_julgamento ?? '—' }}</dd>
-            <dt>Número do edital</dt><dd class="mono">{{ b1.numero_edital ?? '—' }}</dd>
+            <dt>Objeto</dt><dd>{{ b1?.objeto ?? '—' }}</dd>
+            <dt>Órgão</dt><dd>{{ b1?.orgao ?? licitacao.orgao }}</dd>
+            <dt>Modalidade</dt><dd>{{ b1?.modalidade ?? licitacao.modalidade }}</dd>
+            <dt>Critério de julgamento</dt><dd>{{ b1?.criterio_julgamento ?? '—' }}</dd>
+            <dt>Número do edital</dt><dd class="mono">{{ b1?.numero_edital ?? '—' }}</dd>
           </dl>
         </div>
 
@@ -34,13 +34,13 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
           <h4><i class="pi pi-calendar"></i> Prazos e execução</h4>
           <dl class="kv">
             <dt>Prazo de entrega</dt>
-            <dd>{{ b2.prazo_entrega || '—' }}</dd>
+            <dd>{{ b2?.prazo_entrega || '—' }}</dd>
             <dt>Vigência do contrato</dt>
-            <dd>{{ b2.vigencia_contrato || '—' }}</dd>
+            <dd>{{ b2?.vigencia_contrato || '—' }}</dd>
             <dt>Local de entrega</dt>
-            <dd>{{ b2.local_entrega || '—' }}</dd>
+            <dd>{{ b2?.local_entrega || '—' }}</dd>
             <dt>Data de abertura</dt>
-            <dd>{{ b2.data_abertura || (licitacao.abertura ? (licitacao.abertura | date:'dd/MM/yyyy HH:mm') : '—') }}</dd>
+            <dd>{{ b2?.data_abertura || (licitacao.abertura ? (licitacao.abertura | date:'dd/MM/yyyy HH:mm') : '—') }}</dd>
             <dt>Encerramento</dt>
             <dd>{{ licitacao.encerramento ? (licitacao.encerramento | date:'dd/MM/yyyy HH:mm') : '—' }}</dd>
           </dl>
@@ -49,18 +49,18 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
         <!-- Bloco 4 — Requisitos Técnicos -->
         <div class="sum-block">
           <h4><i class="pi pi-cog"></i> Requisitos técnicos</h4>
-          <p *ngIf="b4.especificacoes_resumo">{{ b4.especificacoes_resumo }}</p>
-          <div *ngIf="b4.certificacoes_exigidas?.length" style="margin-bottom: 8px;">
+          <p *ngIf="b4?.especificacoes_resumo">{{ b4?.especificacoes_resumo }}</p>
+          <div *ngIf="b4?.certificacoes_exigidas?.length" style="margin-bottom: 8px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Certificações</div>
-            <ul><li *ngFor="let c of arr(b4.certificacoes_exigidas)">{{ c }}</li></ul>
+            <ul><li *ngFor="let c of arr(b4?.certificacoes_exigidas)">{{ c }}</li></ul>
           </div>
-          <div *ngIf="b4.exige_amostra != null" style="font-size: 13px; color: var(--ink-2);">
-            <i class="pi" [ngClass]="b4.exige_amostra ? 'pi-check-circle' : 'pi-times-circle'"
-               [style.color]="b4.exige_amostra ? 'var(--green)' : 'var(--ink-3)'"></i>
-            {{ b4.exige_amostra ? 'Exige amostra' : 'Não exige amostra' }}
+          <div *ngIf="b4?.exige_amostra != null" style="font-size: 13px; color: var(--ink-2);">
+            <i class="pi" [ngClass]="b4?.exige_amostra ? 'pi-check-circle' : 'pi-times-circle'"
+               [style.color]="b4?.exige_amostra ? 'var(--green)' : 'var(--ink-3)'"></i>
+            {{ b4?.exige_amostra ? 'Exige amostra' : 'Não exige amostra' }}
           </div>
-          <ul *ngIf="b4.outros_requisitos?.length" style="margin-top: 8px;">
-            <li *ngFor="let r of b4.outros_requisitos">{{ r }}</li>
+          <ul *ngIf="b4?.outros_requisitos?.length" style="margin-top: 8px;">
+            <li *ngFor="let r of arr(b4?.outros_requisitos)">{{ r }}</li>
           </ul>
         </div>
 
@@ -72,34 +72,34 @@ import { Licitacao, ResumoEdital } from '../../core/models/licitacao.model';
         <!-- Bloco 3 — Documentação -->
         <div class="sum-block">
           <h4><i class="pi pi-check"></i> Documentação exigida</h4>
-          <div *ngIf="arr(b3.documentos_habilitacao).length">
+          <div *ngIf="arr(b3?.documentos_habilitacao).length">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Habilitação</div>
-            <ul><li *ngFor="let d of arr(b3.documentos_habilitacao)">{{ d }}</li></ul>
+            <ul><li *ngFor="let d of arr(b3?.documentos_habilitacao)">{{ d }}</li></ul>
           </div>
-          <div *ngIf="arr(b3.regularidade_fiscal).length" style="margin-top: 10px;">
+          <div *ngIf="arr(b3?.regularidade_fiscal).length" style="margin-top: 10px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Regularidade Fiscal</div>
-            <ul><li *ngFor="let d of arr(b3.regularidade_fiscal)">{{ d }}</li></ul>
+            <ul><li *ngFor="let d of arr(b3?.regularidade_fiscal)">{{ d }}</li></ul>
           </div>
-          <div *ngIf="arr(b3.qualificacao_tecnica).length" style="margin-top: 10px;">
+          <div *ngIf="arr(b3?.qualificacao_tecnica).length" style="margin-top: 10px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Qualificação Técnica</div>
-            <ul><li *ngFor="let d of arr(b3.qualificacao_tecnica)">{{ d }}</li></ul>
+            <ul><li *ngFor="let d of arr(b3?.qualificacao_tecnica)">{{ d }}</li></ul>
           </div>
         </div>
 
         <!-- Bloco 5 — Riscos -->
         <div class="sum-block">
           <h4><i class="pi pi-bell"></i> Riscos e penalidades</h4>
-          <div *ngIf="b5.multas?.length">
+          <div *ngIf="b5?.multas?.length">
             <div style="font-size: 12px; font-weight: 600; color: var(--red); margin-bottom: 4px;">Multas</div>
-            <ul><li *ngFor="let m of arr(b5.multas)" style="color: var(--ink-2);">{{ m }}</li></ul>
+            <ul><li *ngFor="let m of arr(b5?.multas)" style="color: var(--ink-2);">{{ m }}</li></ul>
           </div>
-          <div *ngIf="b5.sancoes?.length" style="margin-top: 8px;">
+          <div *ngIf="b5?.sancoes?.length" style="margin-top: 8px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--amber); margin-bottom: 4px;">Sanções</div>
-            <ul><li *ngFor="let s of arr(b5.sancoes)" style="color: var(--ink-2);">{{ s }}</li></ul>
+            <ul><li *ngFor="let s of arr(b5?.sancoes)" style="color: var(--ink-2);">{{ s }}</li></ul>
           </div>
-          <div *ngIf="b5.pontos_atencao?.length" style="margin-top: 8px;">
+          <div *ngIf="b5?.pontos_atencao?.length" style="margin-top: 8px;">
             <div style="font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px;">Pontos de atenção</div>
-            <ul><li *ngFor="let p of arr(b5.pontos_atencao)" style="color: var(--ink-2);">{{ p }}</li></ul>
+            <ul><li *ngFor="let p of arr(b5?.pontos_atencao)" style="color: var(--ink-2);">{{ p }}</li></ul>
           </div>
         </div>
 
@@ -150,7 +150,7 @@ export class ResumoTabComponent {
     return String(val).trim();
   }
 
-  arr(list: unknown[]): string[] {
+  arr(list: unknown[] | null | undefined): string[] {
     return (list ?? []).map((v) => this.str(v)).filter(Boolean);
   }
 }

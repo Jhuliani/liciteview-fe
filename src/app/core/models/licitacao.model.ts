@@ -63,11 +63,11 @@ export interface Bloco5Riscos {
 }
 
 export interface ResumoEdital {
-  bloco1_visao_geral: Bloco1VisaoGeral;
-  bloco2_prazos: Bloco2Prazos;
-  bloco3_documentacao: Bloco3Documentacao;
-  bloco4_requisitos_tecnicos: Bloco4RequisitosTecnicos;
-  bloco5_riscos: Bloco5Riscos;
+  bloco1_visao_geral: Bloco1VisaoGeral | null;
+  bloco2_prazos: Bloco2Prazos | null;
+  bloco3_documentacao: Bloco3Documentacao | null;
+  bloco4_requisitos_tecnicos: Bloco4RequisitosTecnicos | null;
+  bloco5_riscos: Bloco5Riscos | null;
 }
 
 export interface SearchFilters {
