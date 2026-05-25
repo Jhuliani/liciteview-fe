@@ -6,8 +6,10 @@ export interface Analise {
   verdict: Verdict;
   score: number;
   margemPct: number;
+  margemMinPct: number;
   custoOperacional: number;
   custoLogistico: number;
+  distanciaKm: number;
   analyzedAt: string;
   receitaEstimada?: number;
 }

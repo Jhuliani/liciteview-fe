@@ -111,16 +111,12 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
                     <div class="bar"><div class="bar__fill" [ngClass]="critMargemColor()" [style.width]="critMargem() + '%'"></div></div>
                   </div>
                   <div style="margin-bottom: 10px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span style="color: var(--ink-2);">Capacidade vs demanda</span><span class="mono" style="color: var(--ink-3); font-weight: 600;">{{ a.verdict === 'red' ? 30 : 85 }}%</span></div>
-                    <div class="bar"><div class="bar__fill" [ngClass]="a.verdict === 'red' ? 'red' : 'green'" [style.width]="(a.verdict === 'red' ? 30 : 85) + '%'"></div></div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span style="color: var(--ink-2);">Margem vs mínima ({{ a.margemMinPct | number:'1.1-1' }}%)</span><span class="mono" style="color: var(--ink-3); font-weight: 600;">{{ critMargemVsMin() }}%</span></div>
+                    <div class="bar"><div class="bar__fill" [ngClass]="critMargemVsMinColor()" [style.width]="critMargemVsMin() + '%'"></div></div>
                   </div>
                   <div style="margin-bottom: 10px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span style="color: var(--ink-2);">Compatibilidade técnica</span><span class="mono" style="color: var(--ink-3); font-weight: 600;">92%</span></div>
-                    <div class="bar"><div class="bar__fill green" style="width: 92%;"></div></div>
-                  </div>
-                  <div style="margin-bottom: 10px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span style="color: var(--ink-2);">Distância logística</span><span class="mono" style="color: var(--ink-3); font-weight: 600;">{{ a.verdict === 'red' ? 35 : 65 }}%</span></div>
-                    <div class="bar"><div class="bar__fill" [ngClass]="a.verdict === 'red' ? 'amber' : 'green'" [style.width]="(a.verdict === 'red' ? 35 : 65) + '%'"></div></div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;"><span style="color: var(--ink-2);">Distância logística{{ a.distanciaKm ? ' (' + (a.distanciaKm | number:'1.0-0') + ' km)' : '' }}</span><span class="mono" style="color: var(--ink-3); font-weight: 600;">{{ critDistancia() }}%</span></div>
+                    <div class="bar"><div class="bar__fill" [ngClass]="critDistanciaColor()" [style.width]="critDistancia() + '%'"></div></div>
                   </div>
                 </div>
               </div>
@@ -256,5 +252,28 @@ export class ViabilidadeTabComponent implements OnDestroy, OnInit {
     const a = this.analysis();
     if (!a) return 'amber';
     return a.margemPct > 15 ? 'green' : a.margemPct > 0 ? 'amber' : 'red';
+  }
+
+  critMargemVsMin(): number {
+    const a = this.analysis();
+    if (!a || !a.margemMinPct) return 0;
+    return Math.min(100, Math.max(0, Math.round((a.margemPct / a.margemMinPct) * 100)));
+  }
+
+  critMargemVsMinColor(): string {
+    const pct = this.critMargemVsMin();
+    return pct >= 100 ? 'green' : pct >= 60 ? 'amber' : 'red';
+  }
+
+  critDistancia(): number {
+    const a = this.analysis();
+    if (!a) return 50;
+    if (!a.distanciaKm) return 90;
+    return Math.max(0, Math.round(100 - (a.distanciaKm / 2500) * 100));
+  }
+
+  critDistanciaColor(): string {
+    const pct = this.critDistancia();
+    return pct >= 60 ? 'green' : pct >= 30 ? 'amber' : 'red';
   }
 }

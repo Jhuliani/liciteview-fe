@@ -31,6 +31,7 @@ interface AnaliseBackendResponse {
   custo_total_estimado: number | null;
   receita_estimada: number | null;
   margem_estimada: number | null;
+  distancia_km: number | null;
   dentro_margem: boolean;
   classificacao: Classificacao;
   justificativa: string | null;
@@ -54,12 +55,14 @@ function mapToAnalise(res: AnaliseBackendResponse, licitacaoId: string): Analise
 
   return {
     licitacaoId,
-    produtoId:       res.produto_id,
+    produtoId:        res.produto_id,
     verdict,
     score,
-    margemPct:       marg * 100,
+    margemPct:        marg * 100,
+    margemMinPct:     margMin * 100,
     custoOperacional: custoTotal - custoFrete,
     custoLogistico:   custoFrete,
+    distanciaKm:      Number(res.distancia_km ?? 0),
     analyzedAt:       res.gerado_em,
     receitaEstimada:  res.receita_estimada ? Number(res.receita_estimada) : undefined,
   };
