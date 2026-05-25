@@ -19,9 +19,9 @@ import { ChatTabComponent } from './chat-tab.component';
 const STEPS = [
   { label: 'Baixando PDF do edital' },
   { label: 'Extraindo texto' },
-  { label: 'Dividindo em chunks semânticos' },
-  { label: 'Gerando embeddings e indexando no Qdrant' },
-  { label: 'Gerando resumo em 5 blocos via LLM' },
+  { label: 'Dividindo texto' },
+  { label: 'Indexando' },
+  { label: 'Gerando resumo' },
 ];
 
 @Component({
@@ -213,12 +213,26 @@ export class EditalComponent implements OnInit, OnDestroy {
       data_abertura: l.abertura ? l.abertura.split('T')[0] : undefined,
     }).subscribe({
       next: (res) => {
-        this.carregando.set(false);
         if (res.status === 'PROCESSADO') {
+          this.carregando.set(false);
           this.editalId.set(res.edital_id);
           this._buscarResumo(res.edital_id);
         } else {
-          this._iniciarPolling(res.edital_id);
+          // Busca o status atual para saber em que passo o processamento já está,
+          // evitando resetar o indicador visual para o passo 0.
+          this.editalSvc.getStatus(res.edital_id).subscribe({
+            next: (s) => {
+              const step = s.tempo_decorrido != null
+                ? Math.min(Math.floor(s.tempo_decorrido / 8), STEPS.length - 1)
+                : 0;
+              this.carregando.set(false);
+              this._iniciarPolling(res.edital_id, step);
+            },
+            error: () => {
+              this.carregando.set(false);
+              this._iniciarPolling(res.edital_id);
+            },
+          });
         }
       },
       error: (e: import('@angular/common/http').HttpErrorResponse) => {
@@ -249,9 +263,9 @@ export class EditalComponent implements OnInit, OnDestroy {
     });
   }
 
-  private _iniciarPolling(editalId: string): void {
+  private _iniciarPolling(editalId: string, stepInicial = 0): void {
     this.processando.set(true);
-    this.stepAtual.set(0);
+    this.stepAtual.set(stepInicial);
     this._simularSteps();
 
     this._pollSub = this.editalSvc.poll(editalId).subscribe({
