@@ -12,4 +12,7 @@ export interface Analise {
   distanciaKm: number;
   analyzedAt: string;
   receitaEstimada?: number;
+  precoMinimoUnitario?: number;
+  quantidadeEstimada?: number;
+  justificativa?: string;
 }

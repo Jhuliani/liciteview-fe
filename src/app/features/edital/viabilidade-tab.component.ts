@@ -145,13 +145,25 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
                   </div>
                 </div>
 
+                <!-- Banner preço mínimo (edital sem valor estimado) -->
+                <div *ngIf="a.precoMinimoUnitario" style="margin-bottom: 12px; padding: 14px 16px; background: #fffbeb; border: 1px solid var(--amber); border-radius: var(--r-md); display: flex; align-items: flex-start; gap: 12px;">
+                  <i class="pi pi-info-circle" style="color: var(--amber); font-size: 18px; flex-shrink: 0; margin-top: 1px;"></i>
+                  <div>
+                    <div style="font-weight: 700; font-size: 13px; color: var(--ink); margin-bottom: 4px;">Edital sem valor estimado</div>
+                    <div style="font-size: 12.5px; color: var(--ink-2); line-height: 1.5;">
+                      Quantidade extraída: <strong>{{ a.quantidadeEstimada }} unidades</strong> ·
+                      Para cobrir todos os custos com sua margem mínima de <strong>{{ a.margemMinPct | number:'1.1-1' }}%</strong>,
+                      você precisa cobrar pelo menos
+                      <span style="font-size: 15px; font-weight: 700; color: var(--amber);">{{ a.precoMinimoUnitario | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}/un</span>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="card">
                   <div class="card__header"><i class="pi pi-chart-bar"></i><h3 class="card__title">Análise contextual</h3></div>
                   <div class="card__body">
-                    <p style="font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.6;" [ngSwitch]="a.verdict">
-                      <ng-container *ngSwitchCase="'green'">Margem positiva e dentro da capacidade produtiva. Distância logística favorável e exigências técnicas compatíveis. Recomenda-se prosseguir com a proposta.</ng-container>
-                      <ng-container *ngSwitchCase="'amber'">Margem apertada e exigências adicionais de habilitação. Avalie risco vs benefício antes de submeter proposta.</ng-container>
-                      <ng-container *ngSwitchCase="'red'">Prejuízo estimado considerando custo operacional + frete. Não recomendamos participar desta licitação no formato atual.</ng-container>
+                    <p style="font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.6;">
+                      {{ a.justificativa || (a.verdict === 'green' ? 'Margem positiva e dentro da capacidade produtiva. Recomenda-se prosseguir com a proposta.' : a.verdict === 'amber' ? 'Margem apertada. Avalie risco vs benefício antes de submeter proposta.' : 'Prejuízo estimado considerando custo operacional + frete. Não recomendamos participar desta licitação no formato atual.') }}
                     </p>
                   </div>
                 </div>

@@ -35,6 +35,8 @@ interface AnaliseBackendResponse {
   dentro_margem: boolean;
   classificacao: Classificacao;
   justificativa: string | null;
+  preco_minimo_unitario: number | null;
+  quantidade_estimada: number | null;
   gerado_em: string;
 }
 
@@ -55,16 +57,19 @@ function mapToAnalise(res: AnaliseBackendResponse, licitacaoId: string): Analise
 
   return {
     licitacaoId,
-    produtoId:        res.produto_id,
+    produtoId:            res.produto_id,
     verdict,
     score,
-    margemPct:        marg * 100,
-    margemMinPct:     margMin * 100,
-    custoOperacional: custoTotal - custoFrete,
-    custoLogistico:   custoFrete,
-    distanciaKm:      Number(res.distancia_km ?? 0),
-    analyzedAt:       res.gerado_em,
-    receitaEstimada:  res.receita_estimada ? Number(res.receita_estimada) : undefined,
+    margemPct:            marg * 100,
+    margemMinPct:         margMin * 100,
+    custoOperacional:     custoTotal - custoFrete,
+    custoLogistico:       custoFrete,
+    distanciaKm:          Number(res.distancia_km ?? 0),
+    analyzedAt:           res.gerado_em,
+    receitaEstimada:      res.receita_estimada ? Number(res.receita_estimada) : undefined,
+    precoMinimoUnitario:  res.preco_minimo_unitario ? Number(res.preco_minimo_unitario) : undefined,
+    quantidadeEstimada:   res.quantidade_estimada ?? undefined,
+    justificativa:        res.justificativa ?? undefined,
   };
 }
 
