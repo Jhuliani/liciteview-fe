@@ -92,7 +92,21 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
               <button pButton type="button" label="Reanalisar" icon="pi pi-refresh" class="p-button-outlined p-button-sm" (click)="reset()"></button>
             </div>
 
-            <div class="viability">
+            <!-- Caso o produto não conste no edital -->
+            <div *ngIf="a.constaNoEdital === false" class="card" style="padding: 32px; text-align: center; border: 1px solid var(--red); max-width: 600px; margin: 20px auto;">
+              <div style="width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 50%; background: #fef2f2; border: 1px solid var(--red); display: flex; align-items: center; justify-content: center; color: var(--red);">
+                <i class="pi pi-exclamation-triangle" style="font-size: 24px;"></i>
+              </div>
+              <h2 style="font-size: 18px; font-weight: 700; margin: 0 0 10px; color: var(--red);">Produto não consta neste edital</h2>
+              <p style="font-size: 13.5px; color: var(--ink-2); line-height: 1.6; margin: 0 auto 24px;">
+                {{ a.justificativa }}
+              </p>
+              <div style="font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--border); padding-top: 16px;">
+                Você pode escolher outro produto e tentar a análise novamente.
+              </div>
+            </div>
+
+            <div class="viability" *ngIf="a.constaNoEdital !== false">
               <!-- Semaphore -->
               <div class="semaphore">
                 <div class="semaphore__label">Classificação</div>
@@ -162,8 +176,14 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
                 <div class="card">
                   <div class="card__header"><i class="pi pi-chart-bar"></i><h3 class="card__title">Análise contextual</h3></div>
                   <div class="card__body">
-                    <p style="font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.6;">
-                      {{ a.justificativa || (a.verdict === 'green' ? 'Margem positiva e dentro da capacidade produtiva. Recomenda-se prosseguir com a proposta.' : a.verdict === 'amber' ? 'Margem apertada. Avalie risco vs benefício antes de submeter proposta.' : 'Prejuízo estimado considerando custo operacional + frete. Não recomendamos participar desta licitação no formato atual.') }}
+                    <ng-container *ngIf="justParts(a.justificativa) as parts">
+                      <div *ngIf="parts.item" style="font-size: 12.5px; color: var(--ink-3); background: var(--surface-2); border-radius: var(--r-sm); padding: 8px 10px; margin-bottom: 10px; border-left: 3px solid var(--cyan);">
+                        <i class="pi pi-search" style="margin-right: 6px;"></i>{{ parts.item }}
+                      </div>
+                      <p style="font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.6;">{{ parts.result }}</p>
+                    </ng-container>
+                    <p *ngIf="!a.justificativa" style="font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.6;">
+                      {{ a.verdict === 'green' ? 'Margem positiva. Recomenda-se prosseguir com a proposta.' : a.verdict === 'amber' ? 'Margem apertada. Avalie risco vs benefício antes de submeter proposta.' : 'Prejuízo estimado considerando custo operacional + frete. Não recomendamos participar desta licitação no formato atual.' }}
                     </p>
                   </div>
                 </div>
@@ -252,6 +272,14 @@ export class ViabilidadeTabComponent implements OnDestroy, OnInit {
 
   verdictLabel(v: 'green' | 'amber' | 'red'): string {
     return v === 'green' ? 'Vale a pena' : v === 'amber' ? 'Atenção' : 'Não recomendado';
+  }
+
+  justParts(just: string | undefined): { item: string; result: string } {
+    if (!just) return { item: '', result: '' };
+    const sep = ' — ';
+    const idx = just.indexOf(sep);
+    if (idx === -1) return { item: '', result: just };
+    return { item: just.slice(0, idx), result: just.slice(idx + sep.length) };
   }
 
   critMargem(): number {

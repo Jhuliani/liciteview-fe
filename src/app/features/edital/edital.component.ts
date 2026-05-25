@@ -248,12 +248,16 @@ export class EditalComponent implements OnInit, OnDestroy {
     });
   }
 
-  private _buscarResumo(editalId: string): void {
+  private _buscarResumo(editalId: string, tentativa = 1): void {
     this.editalSvc.getStatus(editalId).subscribe({
       next: (s) => {
-        if (s.resumo) this.resumo.set(s.resumo);
-        if (s.url_pdf) this.urlPdf.set(s.url_pdf);
-        if (!s.resumo) {
+        if (s.resumo) {
+          this.resumo.set(s.resumo);
+          if (s.url_pdf) this.urlPdf.set(s.url_pdf);
+        } else if (tentativa < 4) {
+          // Neon pode ter lag entre o commit do worker e a leitura — tenta novamente
+          setTimeout(() => this._buscarResumo(editalId, tentativa + 1), 2000 * tentativa);
+        } else {
           this.erro.set('Processamento concluído, mas o resumo não foi encontrado. Tente reprocessar o edital.');
         }
       },

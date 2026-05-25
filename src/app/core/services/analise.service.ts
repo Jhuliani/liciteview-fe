@@ -37,6 +37,7 @@ interface AnaliseBackendResponse {
   justificativa: string | null;
   preco_minimo_unitario: number | null;
   quantidade_estimada: number | null;
+  consta_no_edital: boolean | null;
   gerado_em: string;
 }
 
@@ -70,6 +71,7 @@ function mapToAnalise(res: AnaliseBackendResponse, licitacaoId: string): Analise
     precoMinimoUnitario:  res.preco_minimo_unitario ? Number(res.preco_minimo_unitario) : undefined,
     quantidadeEstimada:   res.quantidade_estimada ?? undefined,
     justificativa:        res.justificativa ?? undefined,
+    constaNoEdital:       res.consta_no_edital ?? true,
   };
 }
 

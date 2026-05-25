@@ -15,4 +15,5 @@ export interface Analise {
   precoMinimoUnitario?: number;
   quantidadeEstimada?: number;
   justificativa?: string;
+  constaNoEdital?: boolean;
 }
