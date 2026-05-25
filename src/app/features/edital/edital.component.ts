@@ -57,9 +57,7 @@ const STEPS = [
             <a *ngIf="urlPdf()" [href]="urlPdf()!" target="_blank" rel="noopener" download
                pButton type="button" label="Baixar PDF" icon="pi pi-download"
                class="p-button-outlined p-button-sm"></a>
-            <a *ngIf="!urlPdf() && l.url_origem" [href]="'https://pncp.gov.br' + (l.url_origem.startsWith('http') ? '' : '') + l.url_origem" target="_blank" rel="noopener"
-               pButton type="button" label="Ver no PNCP" icon="pi pi-external-link"
-               class="p-button-outlined p-button-sm"></a>
+          
           </div>
           <div style="text-align: right;">
             <!-- <div style="font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Valor estimado</div> -->
@@ -159,21 +157,21 @@ const STEPS = [
 })
 export class EditalComponent implements OnInit, OnDestroy {
   private readonly licitacaoSvc = inject(LicitacaoService);
-  private readonly editalSvc   = inject(EditalService);
-  private readonly analise      = inject(AnaliseService);
-  private readonly router       = inject(Router);
+  private readonly editalSvc = inject(EditalService);
+  private readonly analise = inject(AnaliseService);
+  private readonly router = inject(Router);
 
   @Input() id!: string;
 
-  readonly steps     = STEPS;
-  readonly licitacao   = signal<Licitacao | null>(null);
-  readonly resumo      = signal<ResumoEdital | null>(null);
-  readonly editalId    = signal<string | null>(null);
-  readonly urlPdf      = signal<string | null>(null);
-  readonly carregando  = signal(true);   // true até processar() retornar
+  readonly steps = STEPS;
+  readonly licitacao = signal<Licitacao | null>(null);
+  readonly resumo = signal<ResumoEdital | null>(null);
+  readonly editalId = signal<string | null>(null);
+  readonly urlPdf = signal<string | null>(null);
+  readonly carregando = signal(true);   // true até processar() retornar
   readonly processando = signal(false);
-  readonly stepAtual   = signal(0);
-  readonly erro        = signal('');
+  readonly stepAtual = signal(0);
+  readonly erro = signal('');
 
   activeTab = 0;
   private _pollSub?: Subscription;
@@ -205,14 +203,14 @@ export class EditalComponent implements OnInit, OnDestroy {
     this.erro.set('');
 
     this.editalSvc.processar({
-      id_pncp:        l.id,
-      titulo:         l.titulo,
-      orgao:          l.orgao,
-      objeto:         l.titulo,
-      modalidade:     l.modalidade,
+      id_pncp: l.id,
+      titulo: l.titulo,
+      orgao: l.orgao,
+      objeto: l.titulo,
+      modalidade: l.modalidade,
       valor_estimado: l.valor ?? undefined,
-      url_origem:     l.url_origem ?? undefined,
-      data_abertura:  l.abertura ? l.abertura.split('T')[0] : undefined,
+      url_origem: l.url_origem ?? undefined,
+      data_abertura: l.abertura ? l.abertura.split('T')[0] : undefined,
     }).subscribe({
       next: (res) => {
         this.carregando.set(false);
@@ -237,9 +235,17 @@ export class EditalComponent implements OnInit, OnDestroy {
   }
 
   private _buscarResumo(editalId: string): void {
-    this.editalSvc.getStatus(editalId).subscribe((s) => {
-      if (s.resumo) this.resumo.set(s.resumo);
-      if (s.url_pdf) this.urlPdf.set(s.url_pdf);
+    this.editalSvc.getStatus(editalId).subscribe({
+      next: (s) => {
+        if (s.resumo) this.resumo.set(s.resumo);
+        if (s.url_pdf) this.urlPdf.set(s.url_pdf);
+        if (!s.resumo) {
+          this.erro.set('Processamento concluído, mas o resumo não foi encontrado. Tente reprocessar o edital.');
+        }
+      },
+      error: () => {
+        this.erro.set('Não foi possível carregar o resumo. Verifique sua conexão e tente novamente.');
+      },
     });
   }
 
@@ -257,10 +263,15 @@ export class EditalComponent implements OnInit, OnDestroy {
           }
         }
 
-        if (s.status === 'PROCESSADO' && s.resumo) {
-          this.resumo.set(s.resumo);
+        if (s.status === 'PROCESSADO') {
           this.editalId.set(s.edital_id);
           if (s.url_pdf) this.urlPdf.set(s.url_pdf);
+          if (s.resumo) {
+            this.resumo.set(s.resumo);
+          } else {
+            // Resumo não veio junto com o status (timing do DB) — busca separadamente
+            this._buscarResumo(s.edital_id);
+          }
           this.processando.set(false);
           if (this._stepTimer) clearInterval(this._stepTimer);
         }

@@ -70,19 +70,11 @@ import { AnaliseService, PIPELINE_STEPS } from '../../core/services/analise.serv
                 <p-dropdown [options]="produtoOptions()" [(ngModel)]="selectedProd" placeholder="Selecione um produto" [style]="{ width: '100%' }" appendTo="body"></p-dropdown>
               </div>
 
-              <div>
-                <label class="field__label" style="margin-bottom: 8px; display: block;">Valor Estimado do Lote / Item (R$)</label>
-                <input pInputText type="number" [(ngModel)]="valorReferencia" placeholder="Ex: 20096.27" style="width: 100%;" />
-                <div style="font-size: 11px; color: var(--ink-3); margin-top: 4px;">
-                  Opcional se o edital já possui valor global. Obrigatório caso contrário.
-                </div>
-              </div>
-
               <div style="font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--border); padding-top: 8px;">
                 Tempo estimado: ~15s · Resultado fica em cache no PostgreSQL
               </div>
             </div>
-            <button pButton type="button" label="Analisar viabilidade" icon="pi pi-sparkles" (click)="start()" [disabled]="!selectedProd || !editalId || (!licitacao.valor && !valorReferencia)"></button>
+            <button pButton type="button" label="Analisar viabilidade" icon="pi pi-sparkles" (click)="start()" [disabled]="!selectedProd || !editalId"></button>
           </div>
         </div>
       </ng-container>
